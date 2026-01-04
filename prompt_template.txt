@@ -1,0 +1,40 @@
+Please make a nice and structured summary of this lecture. Use bullet points and keep them concise. Don't leave out any content but please still try to keep it concise and don't repeat yourself.
+This is a prior example on how it should be structured: 
+
+# Lecture 1: Transfer Learning
+
+### **1. Introduction: Traditional vs. Transfer Learning**
+
+*   **Traditional Machine Learning:** In the traditional approach, a separate model is trained from scratch for each individual task (e.g., document classification, named entity recognition). This is inefficient because each model must re-learn fundamental knowledge about the data (e.g., the meaning of words, the rules of grammar) every time.
+*   **Transfer Learning:** A more modern and powerful paradigm. The core idea is to leverage knowledge gained from solving one task (the "source task") to improve performance on a different but related task (the "target task").
+    *   **Pre-training:** A large, general-purpose model is first trained on a broad, data-rich source task (often a self-supervised task like next-word prediction). This "pre-trained" model learns fundamental, transferable representations of the data.
+    *   **Fine-tuning (Adaptation):** The pre-trained model is then adapted to a specific target task using a smaller, task-specific dataset. This second stage is much more efficient because the model doesn't start from zero.
+*   **Multitask Learning:** A related concept where a single model is trained to perform multiple tasks simultaneously, with the goal of improving performance on all tasks by sharing knowledge between them.
+
+### **2. The Transfer Learning Process**
+
+The process involves two main stages and requires key design decisions at each step.
+
+#### **a. Stage 1: Pre-training (The Source Task)**
+*   **Goal:** To learn general-purpose, high-quality representations of the data.
+*   **Method:** This is typically done using **self-supervised learning** on vast amounts of unlabeled data (e.g., the entire internet). Common pre-training tasks for language include:
+    *   **Next-Word Prediction (Language Modeling):** As used in decoder-only models like GPT.
+    *   **Masked Language Modeling:** As used in encoder models like BERT.
+
+#### **b. Stage 2: Fine-tuning (Adapting to the Target Task)**
+*   **Goal:** To specialize the pre-trained model for a specific downstream task. This involves making decisions about architecture, training, and task representation.
+
+### **3. Key Decisions in Fine-tuning**
+
+#### **a. Architecture: What to Share and What to Change?**
+*   **Feature Extraction:** A common approach is to **freeze** the majority of the pre-trained model (treating it as a fixed feature extractor) and only train a new, small "classification head" on top for the target task. This is very parameter-efficient.
+*   **Full Fine-tuning:** The entire pre-trained model is updated during fine-tuning. This can achieve higher performance but requires more data and compute, and risks "catastrophic forgetting" where the original knowledge is lost.
+*   **Adapters (Parameter-Efficient Fine-Tuning - PEFT):**
+    *   **Concept:** Instead of changing the original model, small, trainable "adapter" modules are inserted between the frozen layers of the pre-trained model.
+    *   **Mechanism:** These adapters typically use a bottleneck architecture (down-projection -> non-linearity -> up-projection) to learn task-specific adjustments with very few parameters. Residual connections are used to ensure that the adapters only learn a *change* to the representation, rather than having to relearn it entirely.
+
+#### **b. Training: How to Update the Model?**
+*   **Standard Fine-tuning:** The process is identical to standard supervised training with backpropagation, but the model is initialized with the pre-trained weights instead of random weights.
+*   **Advanced Techniques:**
+    *   **Discriminative Fine-tuning:** Use different learning rates for different layers. Higher layers (more task-specific) get a higher learning rate, while lower layers (more general) get a lower learning rate to preserve their learned knowledge.
+    *   **Regularization:** Add a loss term that penalizes large deviations from the original pre-trained weights, explicitly encouraging the model to stay close to its initial knowledge base.
